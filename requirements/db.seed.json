@@ -1,0 +1,123 @@
+{
+  "product": { "id": 1, "name": "Academy Portal" },
+  "requirements": [
+    {
+      "id": "RQ-789",
+      "name": "Student registration",
+      "type": "Epic",
+      "parentId": null,
+      "description": "Prospective students can register for the Academy online.",
+      "acceptanceCriteria": [],
+      "testCaseIds": []
+    },
+    {
+      "id": "RQ-790",
+      "name": "Submit student registration form",
+      "type": "User Story",
+      "parentId": "RQ-789",
+      "description": "As a prospective student I want to submit the registration form so that the Academy can contact me.",
+      "acceptanceCriteria": [
+        "Form captures First name, Last name and Email",
+        "Student selects a Programming language",
+        "Submit button sends the form and a confirmation is shown"
+      ],
+      "testCaseIds": []
+    },
+    {
+      "id": "RQ-791",
+      "name": "Login before registration",
+      "type": "User Story",
+      "parentId": "RQ-789",
+      "description": "Only authenticated users can open the registration form.",
+      "acceptanceCriteria": [
+        "Anonymous user opening /registration is redirected to /login",
+        "Valid credentials open the registration form",
+        "Invalid credentials show an error message"
+      ],
+      "testCaseIds": ["TC-290"]
+    },
+    {
+      "id": "RQ-792",
+      "name": "Location cascade",
+      "type": "User Story",
+      "parentId": "RQ-789",
+      "description": "Student chooses Country, then State, then City.",
+      "acceptanceCriteria": [
+        "State list depends on the selected Country",
+        "City list depends on the selected State"
+      ],
+      "testCaseIds": []
+    },
+    {
+      "id": "RQ-793",
+      "name": "Library: add books",
+      "type": "Epic",
+      "parentId": null,
+      "description": "Librarians can add books to the catalogue via UI and API.",
+      "acceptanceCriteria": [],
+      "testCaseIds": []
+    },
+    {
+      "id": "RQ-795",
+      "name": "Add Book: data validation",
+      "type": "User Story",
+      "parentId": "RQ-793",
+      "description": "A blank required field must show a red validation message and the book must not be saved.",
+      "acceptanceCriteria": [
+        "Blank Title shows 'Title is required'",
+        "Blank Author shows 'Author is required'",
+        "Invalid ISBN shows a validation message"
+      ],
+      "testCaseIds": []
+    },
+    {
+      "id": "RQ-796",
+      "name": "Add Book: happy path",
+      "type": "User Story",
+      "parentId": "RQ-793",
+      "description": "When all fields are filled and the form is submitted, the record is committed and a confirmation is shown.",
+      "acceptanceCriteria": [
+        "Confirmation contains the book title and new id",
+        "Book is returned by GET /api/books"
+      ],
+      "testCaseIds": []
+    }
+  ],
+  "testCases": [
+    {
+      "id": "TC-290",
+      "name": "Registration: negative validation of First and Last name",
+      "requirementId": "RQ-790",
+      "status": "Not Run",
+      "steps": [
+        { "n": 1, "action": "Open /login and log in as student/secret123", "expected": "Registration form is shown" },
+        { "n": 2, "action": "Leave First name and Last name empty, fill the other required fields", "expected": "-" },
+        { "n": 3, "action": "Click Submit", "expected": "'First name is required' and 'Last name is required' are shown" },
+        { "n": 4, "action": "Fill First name only and click Submit", "expected": "Only 'Last name is required' is shown" }
+      ]
+    },
+    {
+      "id": "TC-291",
+      "name": "Registration: email format",
+      "requirementId": "RQ-790",
+      "status": "Failed",
+      "steps": [
+        { "n": 1, "action": "Log in as student", "expected": "Registration form is shown" },
+        { "n": 2, "action": "Fill all required fields", "expected": "-" },
+        { "n": 3, "action": "Enter email 'jane@doe'", "expected": "-" },
+        { "n": 4, "action": "Click Submit", "expected": "-" },
+        { "n": 5, "action": "Check validation", "expected": "'Email format is invalid' is shown" }
+      ]
+    }
+  ],
+  "incidents": [
+    {
+      "id": "IN-17",
+      "name": "TC-291 step 5: wrong email format accepted?",
+      "testCaseId": "TC-291",
+      "status": "New",
+      "description": "Manual run: tester reports the email 'jane@doe' produced no error at step 5. Needs automated confirmation."
+    }
+  ],
+  "testRuns": []
+}

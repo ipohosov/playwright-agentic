@@ -1,0 +1,30 @@
+{
+  "name": "academy-agentic-e2e",
+  "version": "1.0.0",
+  "description": "Playwright + Agentic AI course framework",
+  "scripts": {
+    "app": "node demo-app/server.mjs",
+    "app:v2": "APP_VARIANT=v2 node demo-app/server.mjs",
+    "test": "playwright test",
+    "test:v2": "APP_VARIANT=v2 playwright test",
+    "test:ui": "playwright test --ui",
+    "report": "playwright show-report",
+    "typecheck": "tsc --noEmit",
+    "audit:ai": "node scripts/audit-ai-tags.mjs",
+    "audit:selectors": "node scripts/check-no-raw-selectors.mjs",
+    "gates": "npm run typecheck && npm run audit:selectors && npm run audit:ai && npm test",
+    "reset:db": "node scripts/reset-db.mjs",
+    "mcp:req": "node mcp/requirements-server.mjs",
+    "mcp:inspect": "npx @modelcontextprotocol/inspector node mcp/requirements-server.mjs",
+    "agents:init": "node scripts/init-agents.mjs --loop=claude"
+  },
+  "type": "module",
+  "devDependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "@playwright/test": "^1.66.0",
+    "@types/node": "^26.6.12",
+    "typescript": "^7.0.2",
+    "zod": "^4.6.7"
+  },
+  "private": true
+}

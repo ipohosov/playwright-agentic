@@ -1,0 +1,59 @@
+# CI gates for a framework that AI agents write into.
+# Idea: everything that can be checked deterministically is checked by a script — not by an LLM and not by eye.
+name: agentic-gates
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  gates:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: No raw selectors in UI tests
+        run: npm run audit:selectors
+
+      - name: New files carry an authorship tag
+        if: github.event_name == 'pull_request'
+        run: |
+          NEW=$(git diff --name-only --diff-filter=A origin/${{ github.base_ref }}...HEAD -- 'tests/**/*.ts' 'src/**/*.ts')
+          [ -z "$NEW" ] && echo "no new files" || node scripts/audit-ai-tags.mjs --require-tag $NEW
+
+      - name: AI markers report (and block merge to main if not reviewed)
+        run: node scripts/audit-ai-tags.mjs ${{ github.event_name == 'push' && '--strict' || '' }}
+
+      - name: Protected paths untouched by PR
+        if: github.event_name == 'pull_request'
+        run: |
+          CHANGED=$(git diff --name-only origin/${{ github.base_ref }}...HEAD -- demo-app requirements/db.seed.json .claude scripts)
+          if [ -n "$CHANGED" ]; then
+            echo "::warning::Protected paths changed — requires CODEOWNERS approval:"; echo "$CHANGED"
+          fi
+
+      - name: Tests (v1)
+        run: npx playwright test
+        env: { CI: 'true' }
+
+      - name: Flakiness probe on changed tests
+        if: github.event_name == 'pull_request'
+        run: |
+          CH=$(git diff --name-only --diff-filter=AM origin/${{ github.base_ref }}...HEAD -- 'tests/**/*.ts')
+          [ -z "$CH" ] || npx playwright test $CH --repeat-each=5 --retries=0
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: playwright-report
+          path: playwright-report
+          retention-days: 7

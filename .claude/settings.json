@@ -1,0 +1,42 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npx playwright test:*)",
+      "Bash(npx tsc --noEmit)",
+      "Bash(npm run typecheck)",
+      "Bash(npm run audit:ai:*)",
+      "Bash(npm run audit:selectors)",
+      "Bash(playwright-cli:*)",
+      "mcp__requirements__list_requirements",
+      "mcp__requirements__get_requirement",
+      "mcp__requirements__get_test_case"
+    ],
+    "ask": [
+      "mcp__requirements__create_test_case",
+      "mcp__requirements__record_test_run",
+      "mcp__requirements__create_incident"
+    ],
+    "deny": [
+      "Bash(rm -rf:*)",
+      "Bash(git push:*)",
+      "Read(./.env)",
+      "Read(./.env.*)"
+    ]
+  },
+  "enableAllProjectMcpServers": false,
+  "enabledMcpjsonServers": ["playwright-test", "requirements"],
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Edit|Write|MultiEdit|NotebookEdit",
+        "hooks": [{ "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR\"/scripts/hooks/guard-paths.mjs" }]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Write",
+        "hooks": [{ "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR\"/scripts/hooks/require-ai-tag.mjs" }]
+      }
+    ]
+  }
+}
